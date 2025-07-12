@@ -1,0 +1,21 @@
+----------------------------------------------------------------------------------------------------------------------------------
+NCDrill File Report For: stream_deck.PcbDoc   2025-05-31  10:56:53
+----------------------------------------------------------------------------------------------------------------------------------
+
+Layer Pair : Top Layer to Bottom Layer
+ASCII RoundHoles File : stream_deck-RoundHoles.TXT
+ASCII SlotHoles File : stream_deck-SlotHoles.TXT
+
+Tool       Hole Size               Hole Tolerance               Hole Type       Hole Count   Plated         Tool Travel
+----------------------------------------------------------------------------------------------------------------------------------
+T1      0.3mm (12mil)                                             Round             91        PTH        293.73mm (11.56inch)
+T2      0.5mm (20mil)                                             Round             7         PTH        80.36mm (3.16inch)
+T3      0.6mm (24mil)                                             Slot              4         PTH        38.65mm (1.52inch)
+T4      0.9mm (35mil)                                             Round             16        PTH        99.56mm (3.92inch)
+T5      1mm (39mil)                                               Round             15        PTH        173.64mm (6.84inch)
+T6      2.3mm (91mil)                                             Round             2         PTH        35.00mm (1.38inch)
+T7      0.65mm (26mil)                                            Round             2         NPTH       5.78mm (0.23inch)
+----------------------------------------------------------------------------------------------------------------------------------
+Totals                                                                              137
+
+Total Processing Time (hh:mm:ss) : 00:00:00

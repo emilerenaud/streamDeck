@@ -1,0 +1,12 @@
+Output: NC Drill Files
+Type  : NC Drill
+From  : PCB Document [MXKeys.PcbDoc]
+   Generated File[MXKeys.TXT]
+   Generated File[MXKeys.LDP]
+   Generated File[MXKeys.DRR]
+
+
+Files Generated   : 3
+Documents Printed : 0
+
+Finished Output Generation At 10:59:22 On 2025-05-31

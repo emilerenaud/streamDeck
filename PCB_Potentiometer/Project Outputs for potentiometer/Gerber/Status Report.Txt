@@ -1,0 +1,12 @@
+Output: NC Drill Files
+Type  : NC Drill
+From  : PCB Document [pot_adapterV2.PcbDoc]
+   Generated File[pot_adapterV2.TXT]
+   Generated File[pot_adapterV2.LDP]
+   Generated File[pot_adapterV2.DRR]
+
+
+Files Generated   : 3
+Documents Printed : 0
+
+Finished Output Generation At 22:41:34 On 2025-05-26
