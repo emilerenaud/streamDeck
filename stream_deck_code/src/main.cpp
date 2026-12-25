@@ -39,6 +39,8 @@ void setup() {
   pinMode(POT1_SLIDE_PIN, INPUT);
   pinMode(POT1_T_PIN, INPUT);
   pinMode(POT1_SERVO_PIN, INPUT);
+  pinMode(EN_8V_PIN,OUTPUT);
+  digitalWrite(EN_8V_PIN,1);
 
 
 }
