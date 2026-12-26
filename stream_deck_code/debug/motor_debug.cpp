@@ -1,4 +1,4 @@
-// Bench test for the 8V boost (U4) and the motor driver (U2, MP6507).
+// Bench test for the 8V boost (U4), the motor driver (U2, MP6507) and the two keys.
 //
 //   pio run -e motor_debug -t upload
 //   pio device monitor -e motor_debug
@@ -14,6 +14,18 @@
 
 #define EN_8V_PIN 21
 #define SLEEP_DRIVE 9 // shared by both motors, low = driver asleep
+
+// Each key closes to GND. The key board has a 10k pull-up and 0.1 uF per key.
+struct Button
+{
+    const char *name;
+    uint8_t pin;
+};
+
+static const Button BUTTONS[2] = {
+    {"SW-1 (IO5)", 5},
+    {"SW-2 (IO6)", 6},
+};
 
 struct Motor
 {
@@ -348,6 +360,66 @@ static void loadTest(int percent)
     Serial.println("Done.");
 }
 
+// Prints each press and release. Does not touch the motors or the boost.
+static void buttonTest()
+{
+    static const uint32_t TEST_MS = 30000;
+    static const uint32_t DEBOUNCE_MS = 10;
+    bool pressed[2];
+    uint32_t changedAt[2];
+    uint32_t pressedAt[2];
+    int presses[2] = {0, 0};
+
+    flushInput();
+    for (int i = 0; i < 2; i++)
+    {
+        pressed[i] = digitalRead(BUTTONS[i].pin) == LOW;
+        changedAt[i] = pressedAt[i] = millis();
+        Serial.printf("%s starts %s\n", BUTTONS[i].name, pressed[i] ? "PRESSED" : "released");
+    }
+    if (pressed[0] || pressed[1])
+    {
+        Serial.println("If nobody is holding that key: it is shorted to GND, or GND and 3V3 are swapped in the cable.");
+    }
+    Serial.println("Press the keys. Enter stops (30 s limit).");
+
+    const uint32_t start = millis();
+    while (!Serial.available() && millis() - start < TEST_MS)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            const uint32_t now = millis();
+            const bool down = digitalRead(BUTTONS[i].pin) == LOW;
+            if (down == pressed[i])
+            {
+                changedAt[i] = now;
+            }
+            else if (now - changedAt[i] >= DEBOUNCE_MS)
+            {
+                pressed[i] = down;
+                changedAt[i] = now;
+                if (down)
+                {
+                    presses[i]++;
+                    pressedAt[i] = now;
+                    Serial.printf("%s pressed\n", BUTTONS[i].name);
+                }
+                else
+                {
+                    Serial.printf("%s released after %lu ms\n", BUTTONS[i].name, (unsigned long)(now - pressedAt[i]));
+                }
+            }
+        }
+        delay(1);
+    }
+    flushInput();
+    for (int i = 0; i < 2; i++)
+    {
+        Serial.printf("%s: %d presses%s\n", BUTTONS[i].name, presses[i],
+                      presses[i] == 0 ? ", check its solder joints and wire" : "");
+    }
+}
+
 // ----------------------------------------------------- calibration and PID
 
 static Slider &slider()
@@ -531,6 +603,7 @@ static void printHelp()
     Serial.println("  l [duty]       load test: 40 quick reversals, watch 8V");
     Serial.println("  p              check control pins for shorts (motors off)");
     Serial.println("  d              hold each driver input high to probe with a meter");
+    Serial.println("  n              button test: shows each press of SW-1 and SW-2");
     Serial.println("  x              everything off");
     Serial.println();
 }
@@ -593,6 +666,9 @@ static void handle(const char *line)
     case 'd':
         probeTest();
         break;
+    case 'n':
+        buttonTest();
+        break;
     case 'x':
         allOff();
         printStatus();
@@ -609,6 +685,12 @@ void setup()
     pinMode(EN_8V_PIN, OUTPUT);
     pinMode(SLEEP_DRIVE, OUTPUT);
     allOff();
+
+    // The internal pull-up keeps an unconnected key reading as released.
+    for (const Button &b : BUTTONS)
+    {
+        pinMode(b.pin, INPUT_PULLUP);
+    }
 
     Serial.begin(115200);
 }
